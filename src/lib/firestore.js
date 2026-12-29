@@ -5,6 +5,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getCountFromServer,
   getDocs,
   getFirestore,
   limit,
@@ -15,7 +16,7 @@ import {
   where
 } from "firebase/firestore";
 import { app, firebaseSetupMessage, isFirebaseConfigured } from "./firebase";
-import { portfolioIdentityKey } from "./utils";
+import { portfolioIdentityKey, sortByOrder } from "./utils";
 
 export const db = isFirebaseConfigured ? getFirestore(app) : null;
 
@@ -28,17 +29,26 @@ export async function getCollection(collectionName, options = {}) {
   const database = requireDb();
   const clauses = [];
   if (options.where) clauses.push(where(...options.where));
-  clauses.push(orderBy(options.orderBy || "order", options.direction || "asc"));
+  // Firestore's orderBy excludes documents missing the field and sorts all
+  // string ranks after numbers. Sort full portfolio collections in the client.
+  const sortLocally = !options.orderBy && !options.limit;
+  if (!sortLocally) clauses.push(orderBy(options.orderBy || "order", options.direction || "asc"));
   if (options.limit) clauses.push(limit(options.limit));
   const snapshot = await getDocs(query(collection(database, collectionName), ...clauses));
-  return snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+  const rows = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }));
+  return sortLocally ? sortByOrder(rows) : rows;
+}
+
+export async function countDocuments(collectionName) {
+  const snapshot = await getCountFromServer(collection(requireDb(), collectionName));
+  return snapshot.data().count;
 }
 
 export async function getProjectBySlug(slug) {
   const database = requireDb();
   const snapshot = await getDocs(query(collection(database, "projects"), where("slug", "==", slug), limit(1)));
   if (snapshot.empty) return null;
-  return { id: snapshot.docs[0].id, ...snapshot.docs[0].data() };
+  return { ...snapshot.docs[0].data(), id: snapshot.docs[0].id };
 }
 
 export function createDocument(collectionName, data) {

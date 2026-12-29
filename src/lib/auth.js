@@ -1,14 +1,14 @@
 "use client";
 
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
-import { app, firebaseSetupMessage, isFirebaseConfigured } from "./firebase";
+import { getAuth, onIdTokenChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { app, firebaseSetupMessage, isFirebaseConfigured } from "./firebase.js";
 
 export const auth = typeof window === "undefined" || !isFirebaseConfigured ? null : getAuth(app);
 
 export async function isAdminUser(user) {
   if (!user) return false;
   const tokenResult = await user.getIdTokenResult();
-  return Boolean(tokenResult.claims.admin);
+  return tokenResult.claims.admin === true;
 }
 
 export function loginAdmin(email, password) {
@@ -28,6 +28,6 @@ export function watchAuth(callback) {
     callback(null);
     return () => {};
   }
-  return onAuthStateChanged(auth, callback);
+  return onIdTokenChanged(auth, callback);
 }
 

@@ -10,8 +10,10 @@ export function useAuth() {
 
   useEffect(() => {
     let latestCheck = 0;
-    return watchAuth(async (nextUser) => {
+    let verifiedUid;
+    const unsubscribe = watchAuth(async (nextUser) => {
       const check = ++latestCheck;
+      if (nextUser?.uid !== verifiedUid) setLoading(true);
       let nextIsAdmin = false;
       try {
         nextIsAdmin = await isAdminUser(nextUser);
@@ -22,10 +24,15 @@ export function useAuth() {
       }
       // Ignore a slower check for a previous user that resolves after a newer one.
       if (check !== latestCheck) return;
+      verifiedUid = nextUser?.uid;
       setUser(nextUser);
       setIsAdmin(nextIsAdmin);
       setLoading(false);
     });
+    return () => {
+      latestCheck++;
+      unsubscribe();
+    };
   }, []);
 
   return { user, isAdmin, loading };

@@ -30,12 +30,12 @@ export function Navbar() {
             <Link key={label} href={href} className="rounded-lg px-3 py-2 text-sm text-slate-300 transition hover:bg-white/8 hover:text-white">{label}</Link>
           ))}
         </div>
-        <button className="focus-ring rounded-lg p-2 text-white lg:hidden" onClick={() => setOpen((value) => !value)} aria-label="Toggle menu">
+        <button className="focus-ring rounded-lg p-2 text-white lg:hidden" onClick={() => setOpen((value) => !value)} aria-label="Toggle menu" aria-expanded={open}>
           {open ? <X /> : <Menu />}
         </button>
       </nav>
       {open && (
-        <div className="border-t border-white/10 bg-ink px-4 py-3 lg:hidden">
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 bg-ink px-4 py-3 lg:hidden">
           <div className="grid gap-1">
             {navItems.map(([label, href]) => (
               <Link key={label} href={href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-sm text-slate-200 hover:bg-white/8">{label}</Link>

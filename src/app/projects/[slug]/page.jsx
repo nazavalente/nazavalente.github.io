@@ -8,5 +8,5 @@ export function generateStaticParams() {
 export default async function ProjectDetailPage({ params }) {
   const { slug } = await params;
 
-  return <ProjectDetailClient slug={slug} />;
+  return <ProjectDetailClient key={slug} slug={slug} />;
 }

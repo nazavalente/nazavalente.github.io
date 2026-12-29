@@ -10,7 +10,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Loading } from "@/components/ui/Loading";
 import { seedRepositories } from "@/data/seedPortfolioData";
 import { fetchPublicGitHubRepositories } from "@/lib/github";
-import { isPlaceholderValue, uniqueByPortfolioIdentity } from "@/lib/utils";
+import { publicRepositories } from "@/lib/portfolio";
+import { isPlaceholderValue, isWebUrl } from "@/lib/utils";
 import { SectionHeader } from "./SectionHeader";
 
 export function GitHubRepositories() {
@@ -32,18 +33,13 @@ export function GitHubRepositories() {
     };
   }, []);
 
-  const visibleRepositories = useMemo(() => {
-    const base = uniqueByPortfolioIdentity(items.length > 0 ? items : seedRepositories);
-    const known = new Set(base.map((repo) => (repo.githubUrl || repo.name || "").toLowerCase()));
-    const autoSynced = githubRepositories.filter((repo) => !known.has((repo.githubUrl || repo.name || "").toLowerCase()));
-    return uniqueByPortfolioIdentity([...base, ...autoSynced]).sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
-  }, [items, githubRepositories]);
+  const visibleRepositories = useMemo(() => publicRepositories(items, seedRepositories, githubRepositories), [items, githubRepositories]);
 
   return (
     <section className="section">
       <div className="container">
         <SectionHeader eyebrow="GitHub" title="Repository index." description="Public repositories and project code references from Nazario's GitHub profile." />
-        {loading && <Loading />}
+        {loading && !visibleRepositories.length && <Loading />}
         {error && visibleRepositories.length === 0 && <EmptyState title="Could not load repositories" description={error} />}
         {githubError && visibleRepositories.length === 0 && <EmptyState title="Could not sync GitHub" description={githubError} />}
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -56,7 +52,7 @@ export function GitHubRepositories() {
                 {!isPlaceholderValue(repo.language) && <Badge>{repo.language}</Badge>}
                 <Badge>{repo.category}</Badge>
               </div>
-              {repo.githubUrl && !isPlaceholderValue(repo.githubUrl) && <Link href={repo.githubUrl} className="mt-5 inline-flex text-sm font-semibold text-teal-200">Open repository</Link>}
+              {isWebUrl(repo.githubUrl) && <Link href={repo.githubUrl} className="mt-5 inline-flex text-sm font-semibold text-teal-200">Open repository</Link>}
             </Card>
           ))}
         </div>

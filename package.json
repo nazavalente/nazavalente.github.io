@@ -1,25 +1,32 @@
 {
   "name": "nazario-portfolio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.12.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "lint": "eslint src scripts"
+    "lint": "eslint src scripts tests --max-warnings 0",
+    "test": "node --test tests/*.test.mjs",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-portfolio \"node scripts/verify-rules.mjs\"",
+    "verify:export": "node --env-file-if-exists=.env.local scripts/verify-export.mjs"
   },
   "dependencies": {
-    "firebase": "^11.10.0",
+    "firebase": "^13.5.1",
     "framer-motion": "^12.23.12",
     "lucide-react": "^0.468.0",
-    "next": "^15.5.29",
+    "next": "^16.5.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "autoprefixer": "^10.4.20",
+    "autoprefixer": "^10.7.1",
     "eslint": "^9.18.0",
-    "eslint-config-next": "^15.5.29",
-    "postcss": "^8.4.49",
+    "eslint-config-next": "^16.5.3",
+    "postcss": "^8.5.35",
     "tailwindcss": "^3.4.17"
   }
 }

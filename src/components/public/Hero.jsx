@@ -19,11 +19,11 @@ export function Hero() {
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
             <div className="relative h-36 w-36 shrink-0 overflow-hidden rounded-full border-2 border-teal-200/70 shadow-[0_0_45px_rgba(45,212,191,0.24)] sm:h-44 sm:w-44">
               <Image
-                src="/images/nazario-portrait.jpeg"
+                src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/nazario-portrait.jpeg`}
                 alt="Nazario Jose Valente da Cruz"
                 width={176}
                 height={176}
-                priority
+                preload
                 className="h-full w-full scale-[1.35] object-cover object-[50%_64%]"
               />
             </div>

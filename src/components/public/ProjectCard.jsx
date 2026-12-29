@@ -7,19 +7,19 @@ import { ArrowUpRight, ExternalLink, Github, Layers3 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { projectHref } from "@/lib/routes";
-import { cleanPlaceholderArray, isPlaceholderValue } from "@/lib/utils";
+import { cleanPlaceholderArray, isPlaceholderValue, isWebUrl } from "@/lib/utils";
 
 export function ProjectCard({ project }) {
   const tech = cleanPlaceholderArray(project.techStack || []);
   const features = cleanPlaceholderArray(project.features || []);
-  const hasGithub = project.githubUrl && !isPlaceholderValue(project.githubUrl);
-  const hasLiveUrl = project.liveUrl && !isPlaceholderValue(project.liveUrl);
+  const hasGithub = isWebUrl(project.githubUrl);
+  const hasLiveUrl = isWebUrl(project.liveUrl);
   return (
     <motion.div initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.42, ease: "easeOut" }}>
       <Card className="premium-border group flex h-full flex-col overflow-hidden p-0 hover:-translate-y-1 hover:border-teal-200/20">
         <div className="relative grid aspect-[16/9] place-items-center overflow-hidden border-b border-white/10 bg-gradient-to-br from-teal-300/18 via-slate-900 to-indigo-400/16 p-5">
           <div className="absolute inset-0 soft-grid opacity-45" />
-          {project.imageUrl ? (
+          {isWebUrl(project.imageUrl) ? (
             <Image src={project.imageUrl} alt={project.title} fill className="relative rounded-xl object-cover transition duration-500 group-hover:scale-[1.03]" />
           ) : (
             <div className="relative text-center">

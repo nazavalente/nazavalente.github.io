@@ -34,7 +34,7 @@ export function Contact() {
     event.preventDefault();
     if (form.botField) {
       // Honeypot triggered: simulate success silently without writing to database
-      setStatus("Message saved successfully. I will follow up from the dashboard.");
+      setStatus("Thanks for getting in touch. Your message has been received.");
       setForm({ name: "", email: "", subject: "", message: "", botField: "" });
       return;
     }
@@ -60,7 +60,7 @@ export function Contact() {
       setStatus("Saving your message...");
       await createContactMessage(payload);
       setForm({ name: "", email: "", subject: "", message: "", botField: "" });
-      setStatus("Message saved successfully. I will follow up from the dashboard.");
+      setStatus("Thanks for getting in touch. Your message has been received.");
     } catch (error) {
       // Firebase errors are not meant for visitors; keep the detail in the console.
       console.error("Contact form submission failed:", error);
@@ -74,7 +74,7 @@ export function Contact() {
     <section className="section">
       <div className="container grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
         <div>
-          <SectionHeader eyebrow="Contact" title="Let us talk about the next build." description="Use the form to save a message directly into Firestore. Email sending can be added later with Firebase Functions." />
+          <SectionHeader eyebrow="Contact" title="Let’s talk about your project." description="Share a few details about what you’re working on and how I can help. I’ll reply by email." />
           <div className="grid gap-3 text-sm text-slate-300">
             <a href="mailto:nazario.valente03@gmail.com" className="flex items-center gap-3 transition hover:text-white"><Mail className="h-4 w-4 text-teal-200" /> nazario.valente03@gmail.com</a>
             <a href="https://www.linkedin.com/in/nazario-valente/" target="_blank" rel="noreferrer" className="flex items-center gap-3 transition hover:text-white"><Linkedin className="h-4 w-4 text-teal-200" /> linkedin.com/in/nazario-valente</a>

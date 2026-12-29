@@ -31,7 +31,19 @@ export function AdminLayout({ children, title = "Admin Dashboard" }) {
   if (loading) return <div className="grid min-h-screen place-items-center bg-ink text-slate-300"><div className="rounded-2xl border border-white/10 bg-white/6 px-5 py-4">Checking admin session...</div></div>;
   if (!user) return null;
 
-  const isOwner = isAdmin;
+  if (!isAdmin) {
+    return (
+      <main className="grid min-h-screen place-items-center p-6 text-center">
+        <div className="grid gap-4">
+          <h1 className="text-xl font-semibold">Admin access required</h1>
+          <p className="text-slate-300">We could not verify admin access for this account.</p>
+          <Button onClick={() => logoutAdmin()}>Sign out and try again</Button>
+          <Button href="/" variant="secondary">View Site</Button>
+        </div>
+      </main>
+    );
+  }
+  const activePath = pathname.replace(/\/$/, "");
 
   return (
     <div className="min-h-screen bg-ink text-white">
@@ -42,7 +54,7 @@ export function AdminLayout({ children, title = "Admin Dashboard" }) {
         </Link>
         <nav className="mt-8 grid gap-1">
           {items.map(([label, href, Icon]) => (
-            <Link key={href} href={href} className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${pathname === href ? "bg-teal-300 text-slate-950" : "text-slate-300 hover:bg-white/8 hover:text-white"}`}>
+            <Link key={href} href={href} className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${activePath === href ? "bg-teal-300 text-slate-950" : "text-slate-300 hover:bg-white/8 hover:text-white"}`}>
               <Icon className="h-4 w-4" /> {label}
             </Link>
           ))}
@@ -50,7 +62,7 @@ export function AdminLayout({ children, title = "Admin Dashboard" }) {
         <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/10 bg-white/6 p-4">
           <p className="text-sm font-medium text-white">Admin access</p>
           <p className="mt-1 text-xs leading-5 text-slate-400">
-            {isOwner ? `Authenticated as ${user.email} (admin)` : `Warning: Signed in as ${user.email}. This account does not have admin access, so writes will be rejected.`}
+            Authenticated as {user.email} (admin)
           </p>
         </div>
       </aside>
@@ -59,7 +71,7 @@ export function AdminLayout({ children, title = "Admin Dashboard" }) {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="min-w-0">
               <h1 className="truncate text-xl font-semibold">{title}</h1>
-              <p className="truncate text-sm text-slate-400">{user.email} {!isOwner && "(Read Only Mode)"}</p>
+              <p className="truncate text-sm text-slate-400">{user.email}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button href="/" variant="secondary"><ExternalLink className="h-4 w-4" /> View Site</Button>
@@ -68,7 +80,7 @@ export function AdminLayout({ children, title = "Admin Dashboard" }) {
           </div>
           <nav className="mt-4 flex gap-2 overflow-x-auto pb-1 lg:hidden">
             {items.map(([label, href]) => (
-              <Link key={href} href={href} className={`shrink-0 rounded-full px-3 py-2 text-xs ${pathname === href ? "bg-teal-300 text-slate-950" : "bg-white/8 text-slate-300"}`}>{label}</Link>
+              <Link key={href} href={href} className={`shrink-0 rounded-full px-3 py-2 text-xs ${activePath === href ? "bg-teal-300 text-slate-950" : "bg-white/8 text-slate-300"}`}>{label}</Link>
             ))}
           </nav>
         </header>

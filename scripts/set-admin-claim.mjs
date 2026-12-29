@@ -30,7 +30,7 @@ initializeApp({ credential: cert(serviceAccount) });
 
 const auth = getAuth();
 const user = await auth.getUserByEmail(email);
-await auth.setCustomUserClaims(user.uid, { admin: true });
+await auth.setCustomUserClaims(user.uid, { ...user.customClaims, admin: true });
 
 console.log(`Set { admin: true } on ${email} (uid: ${user.uid}).`);
 console.log("Sign this account out and back in for the claim to apply, then verify /admin still logs in before deploying the new rules.");

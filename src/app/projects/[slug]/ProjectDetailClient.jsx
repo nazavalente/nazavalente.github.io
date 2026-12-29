@@ -12,9 +12,11 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { seedProjects } from "@/data/seedPortfolioData";
 import { getCollection, getProjectBySlug } from "@/lib/firestore";
+import { isFirebaseConfigured } from "@/lib/firebase";
 import { fetchPublicGitHubProjectBySlug } from "@/lib/github";
+import { publicProjects } from "@/lib/portfolio";
 import { projectHref } from "@/lib/routes";
-import { cleanPlaceholderArray, cleanPlaceholderText, isPlaceholderValue } from "@/lib/utils";
+import { cleanPlaceholderArray, cleanPlaceholderText, isPlaceholderValue, isWebUrl } from "@/lib/utils";
 
 export function ProjectDetailClient({ slug }) {
   const fallbackProject = seedProjects.find((item) => item.slug === slug);
@@ -24,47 +26,36 @@ export function ProjectDetailClient({ slug }) {
     .slice(0, 3);
   const [project, setProject] = useState(fallbackProject || null);
   const [related, setRelated] = useState(fallbackRelated);
-  const [loading, setLoading] = useState(!fallbackProject);
+  const [loading, setLoading] = useState(Boolean(slug) && !fallbackProject);
   const [error, setError] = useState("");
-  const hasGithub = project?.githubUrl && !isPlaceholderValue(project.githubUrl);
-  const hasLiveUrl = project?.liveUrl && !isPlaceholderValue(project.liveUrl);
+  const hasGithub = isWebUrl(project?.githubUrl);
+  const hasLiveUrl = isWebUrl(project?.liveUrl);
 
   useEffect(() => {
-    const seedProject = seedProjects.find((item) => item.slug === slug);
-    const seedRelated = seedProjects
-      .filter((item) => item.slug !== slug)
-      .sort((a, b) => Number(a.order || 0) - Number(b.order || 0))
-      .slice(0, 3);
+    if (!slug) return;
+    let active = true;
 
     async function load() {
-      if (!slug) {
-        setLoading(false);
-        return;
+      let failed = false;
+      function unavailable() {
+        failed = true;
+        return null;
       }
-      try {
-        if (seedProject) {
-          setProject(seedProject);
-          setRelated(seedRelated);
-          setLoading(false);
-        } else {
-          setLoading(true);
-        }
-        const item = await getProjectBySlug(slug).catch(() => null);
-        const githubItem = item ? null : await fetchPublicGitHubProjectBySlug(slug).catch(() => null);
-        const nextProject = item || githubItem;
-        if (nextProject) {
-          setProject(nextProject);
-          const projects = await getCollection("projects", { limit: 3 }).catch(() => seedRelated);
-          setRelated(projects.filter((entry) => entry.slug !== nextProject.slug).slice(0, 3));
-        }
-      } catch (err) {
-        if (!seedProject) setError(err.message || "Unable to load project.");
-      } finally {
-        setLoading(false);
-      }
+      const item = isFirebaseConfigured ? await getProjectBySlug(slug).catch(unavailable) : null;
+      if (!active) return;
+      const githubItem = item || fallbackProject ? null : await fetchPublicGitHubProjectBySlug(slug).catch(unavailable);
+      if (!active) return;
+      const [match] = publicProjects(item ? [item] : [], fallbackProject ? [fallbackProject] : [], githubItem ? [githubItem] : []);
+      setProject(match || null);
+      setLoading(false);
+      if (!match && failed) setError("Please check your connection and try again.");
+      if (!match || !isFirebaseConfigured) return;
+      const projects = await getCollection("projects", { limit: 5 }).catch(() => []);
+      if (active) setRelated(publicProjects(projects, seedProjects).filter((entry) => entry.slug !== slug).slice(0, 3));
     }
     load();
-  }, [slug]);
+    return () => { active = false; };
+  }, [slug, fallbackProject]);
 
   return (
     <>
@@ -81,12 +72,12 @@ export function ProjectDetailClient({ slug }) {
             </div>
           )}
           {error && <EmptyState title="Could not load project" description={error} />}
-          {!loading && !error && !project && <EmptyState title="Project not found" />}
+          {!loading && !error && !project && <EmptyState title="Project not found" description="Go back to projects to browse other work." />}
           {project && (
             <div className="grid gap-8 lg:grid-cols-[1.08fr_0.92fr]">
               <div>
                 <div className="premium-border soft-grid overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-teal-300/18 via-slate-900 to-indigo-400/16 p-4 md:p-8">
-                  {project.imageUrl ? (
+                  {isWebUrl(project.imageUrl) ? (
                     <div className="relative aspect-video w-full overflow-hidden rounded-2xl shadow-2xl">
                       <Image src={project.imageUrl} alt={project.title} fill className="object-cover" />
                     </div>
@@ -95,7 +86,7 @@ export function ProjectDetailClient({ slug }) {
                       <div>
                         <Sparkles className="mx-auto mb-4 h-8 w-8 text-teal-200" />
                         <p className="text-sm uppercase tracking-[0.2em] text-teal-100">{project.category}</p>
-                        <h1 className="mt-4 text-3xl font-semibold leading-tight text-white md:text-5xl">{project.title}</h1>
+                        <p className="mt-4 text-3xl font-semibold leading-tight text-white md:text-5xl">{project.title}</p>
                       </div>
                     </div>
                   )}

@@ -1,4 +1,4 @@
-import { seedProjects } from "@/data/seedPortfolioData";
+import { seedProjects } from "../data/seedPortfolioData.js";
 
 // Slugs that get a pre-rendered page at /projects/<slug>/ during `next build`
 // (see generateStaticParams in src/app/projects/[slug]/page.jsx).

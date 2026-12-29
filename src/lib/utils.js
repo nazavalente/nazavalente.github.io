@@ -30,7 +30,25 @@ export function cleanPlaceholderText(value, fallback = "") {
 }
 
 export function cleanPlaceholderArray(values = []) {
-  return values.filter((value) => !isPlaceholderValue(value));
+  return normalizeArray(values).filter((value) => !isPlaceholderValue(value));
+}
+
+export function orderValue(raw) {
+  const value = Number(raw);
+  return String(raw ?? "").trim() && Number.isFinite(value) ? value : 999;
+}
+
+export function sortByOrder(items) {
+  return [...items].sort((a, b) => orderValue(a.order) - orderValue(b.order));
+}
+
+export function isWebUrl(value) {
+  if (typeof value !== "string" || !/^https?:\/\/[^/\s]/i.test(value)) return false;
+  try {
+    return Boolean(new URL(value).hostname);
+  } catch {
+    return false;
+  }
 }
 
 export function portfolioIdentityKey(item = {}) {

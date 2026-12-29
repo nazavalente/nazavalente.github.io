@@ -9,12 +9,16 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { Textarea } from "@/components/ui/Textarea";
 import { createDocument, deleteDocument, deleteDuplicateDocuments, seedCollection, syncCollectionFromSeed, updateDocument } from "@/lib/firestore";
-import { normalizeArray, slugify } from "@/lib/utils";
+import { isWebUrl, normalizeArray, orderValue, slugify } from "@/lib/utils";
 import { useCollection } from "@/hooks/useCollection";
 import { DataTable } from "./DataTable";
 
 export function CollectionManager({ title, collectionName, fields, seedRows = [] }) {
-  const { items, loading, error, reload } = useCollection(collectionName, collectionName === "contactMessages" ? { orderBy: "createdAt", direction: "desc" } : {});
+  const messages = collectionName === "contactMessages";
+  const { items, loading, error, reload } = useCollection(collectionName, {
+    dedupe: false,
+    ...(messages && { orderBy: "createdAt", direction: "desc" })
+  });
   const [editing, setEditing] = useState(null);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({});
@@ -43,6 +47,7 @@ export function CollectionManager({ title, collectionName, fields, seedRows = []
     setEditing(row);
     setForm(row || {});
     setErrors({});
+    setStatus({ type: "", message: "" });
     setOpen(true);
   }
 
@@ -54,12 +59,17 @@ export function CollectionManager({ title, collectionName, fields, seedRows = []
   function validate() {
     const nextErrors = {};
     fields.forEach((field) => {
-      const value = form[field.name];
-      if (field.required && !String(value || "").trim()) nextErrors[field.name] = `${field.label} is required before saving.`;
-      if (field.name.toLowerCase().includes("url") && value && !/^https?:\/\/.+/.test(String(value))) {
+      const value = String(form[field.name] ?? "").trim();
+      if (field.required && !value) nextErrors[field.name] = `${field.label} is required before saving.`;
+      if (field.name.endsWith("Url") && value && !isWebUrl(value)) {
         nextErrors[field.name] = `${field.label} must start with http:// or https://. Leave it empty if the link is not ready.`;
       }
-      if (field.name === "order" && value && Number.isNaN(Number(value))) nextErrors[field.name] = "Order must be a number.";
+      if (field.name === "order" && value && !Number.isFinite(Number(value))) nextErrors[field.name] = "Order must be a number.";
+      if (field.name === "slug") {
+        const slug = value || slugify(form.title);
+        if (!slug || slugify(slug) !== slug) nextErrors.slug = "Use lowercase letters, numbers and single hyphens.";
+        else if (items.some((item) => item.id !== editing?.id && item.slug === slug)) nextErrors.slug = "This project slug is already in use.";
+      }
     });
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) setStatus({ type: "error", message: "Please review the highlighted fields." });
@@ -72,14 +82,18 @@ export function CollectionManager({ title, collectionName, fields, seedRows = []
     const payload = {};
     fields.forEach((field) => {
       let value = form[field.name] ?? "";
+      if (typeof value === "string") value = value.trim();
       if (field.type === "array") value = normalizeArray(value);
       if (field.type === "boolean") value = Boolean(value);
       // Inputs return strings; Firestore sorts every number before every string,
       // so a string order would push the item to the end of the list.
-      if (field.name === "order") value = String(value).trim() === "" ? 999 : Number(value);
+      if (field.name === "order") value = orderValue(value);
       payload[field.name] = value;
     });
-    if (payload.title && fields.some((field) => field.name === "slug") && !payload.slug) payload.slug = slugify(payload.title);
+    if (collectionName === "projects") {
+      payload.slug ||= slugify(payload.title);
+      if (editing?.isGitHubAuto) payload.isGitHubAuto = false;
+    }
     await runExclusive(async () => {
       try {
         setStatus({ type: "info", message: "Saving changes..." });
@@ -87,7 +101,7 @@ export function CollectionManager({ title, collectionName, fields, seedRows = []
         else await createDocument(collectionName, payload);
         setStatus({ type: "success", message: "Saved successfully." });
         setOpen(false);
-        await reload();
+        reload();
       } catch (err) {
         setStatus({ type: "error", message: err.message || "Could not save item." });
       }
@@ -100,7 +114,7 @@ export function CollectionManager({ title, collectionName, fields, seedRows = []
       try {
         await deleteDocument(collectionName, row.id);
         setStatus({ type: "success", message: "Item deleted." });
-        await reload();
+        reload();
       } catch (err) {
         setStatus({ type: "error", message: err.message || "Could not delete item." });
       }
@@ -118,7 +132,7 @@ export function CollectionManager({ title, collectionName, fields, seedRows = []
           type: "success",
           message: result.created ? `Imported ${result.created} new row${result.created === 1 ? "" : "s"}. Skipped ${result.skipped} existing row${result.skipped === 1 ? "" : "s"}.` : "All seed rows already exist. Nothing new was imported."
         });
-        await reload();
+        reload();
       } catch (err) {
         setStatus({ type: "error", message: err.message || "Could not import seed data." });
       }
@@ -136,7 +150,7 @@ export function CollectionManager({ title, collectionName, fields, seedRows = []
           type: "success",
           message: result.created || result.updated ? `Created ${result.created} row${result.created === 1 ? "" : "s"}, updated ${result.updated} row${result.updated === 1 ? "" : "s"}.` : "Already up to date with the seed file."
         });
-        await reload();
+        reload();
       } catch (err) {
         setStatus({ type: "error", message: err.message || "Could not sync seed data." });
       }
@@ -151,7 +165,7 @@ export function CollectionManager({ title, collectionName, fields, seedRows = []
         setStatus({ type: "info", message: "Removing duplicate rows..." });
         const deleted = await deleteDuplicateDocuments(collectionName);
         setStatus({ type: "success", message: deleted ? `Removed ${deleted} duplicate row${deleted === 1 ? "" : "s"}.` : "No duplicates found." });
-        await reload();
+        reload();
       } catch (err) {
         setStatus({ type: "error", message: err.message || "Could not remove duplicates." });
       }
@@ -169,16 +183,16 @@ export function CollectionManager({ title, collectionName, fields, seedRows = []
       <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
         <div>
           <h2 className="text-2xl font-semibold text-white">{title}</h2>
-          <p className="mt-1 text-sm text-slate-400">Create, edit, delete, and keep this portfolio collection fresh.</p>
+          <p className="mt-1 text-sm text-slate-400">{messages ? "Read and manage contact form submissions." : "Create, edit, delete, and keep this portfolio collection fresh."}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {collectionName !== "contactMessages" && <Button variant="secondary" onClick={removeDuplicates} disabled={busy}><Trash2 className="h-4 w-4" /> Remove Duplicates</Button>}
-          {seedRows.length > 0 && <Button variant="secondary" onClick={importSeed} disabled={busy}><UploadCloud className="h-4 w-4" /> Import Seed</Button>}
-          {seedRows.length > 0 && <Button variant="secondary" onClick={syncFromSeed} disabled={busy}><RefreshCw className="h-4 w-4" /> Sync from Seed</Button>}
-          <Button onClick={() => openForm()}><Plus className="h-4 w-4" /> New Item</Button>
+          {collectionName !== "contactMessages" && <Button variant="secondary" onClick={removeDuplicates} disabled={busy || loading}><Trash2 className="h-4 w-4" /> Remove Duplicates</Button>}
+          {seedRows.length > 0 && <Button variant="secondary" onClick={importSeed} disabled={busy || loading}><UploadCloud className="h-4 w-4" /> Import Seed</Button>}
+          {seedRows.length > 0 && <Button variant="secondary" onClick={syncFromSeed} disabled={busy || loading}><RefreshCw className="h-4 w-4" /> Sync from Seed</Button>}
+          {!messages && <Button disabled={busy || loading || Boolean(error)} onClick={() => openForm()}><Plus className="h-4 w-4" /> New Item</Button>}
         </div>
       </div>
-      {status.message && (
+      {!open && status.message && (
         <p className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${statusStyles[status.type] || statusStyles.info}`}>
           {status.type === "error" ? <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> : <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />}
           <span>{status.message}</span>
@@ -196,6 +210,7 @@ export function CollectionManager({ title, collectionName, fields, seedRows = []
             if (field.type === "boolean") return <label key={field.name} className="flex items-center gap-3 text-sm text-slate-300"><input type="checkbox" checked={Boolean(form[field.name])} onChange={(e) => setValue(field.name, e.target.checked)} /> {field.label}</label>;
             return <Input key={field.name} label={field.label} value={form[field.name] ?? ""} onChange={(e) => setValue(field.name, e.target.value)} error={errors[field.name]} />;
           })}
+          {status.type === "error" && <p role="alert" className="text-sm text-rose-200">{status.message}</p>}
           <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:justify-end">
             <Button type="button" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
             <Button type="submit" disabled={busy}>{busy ? "Saving..." : "Save"}</Button>

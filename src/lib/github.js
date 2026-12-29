@@ -1,4 +1,4 @@
-import { slugify } from "./utils";
+import { isWebUrl, slugify } from "./utils.js";
 
 const GITHUB_USERNAME = "nazavalente";
 const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`;
@@ -6,7 +6,13 @@ const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?so
 // Forks and the special <username>/<username> profile-README repo are not
 // portfolio work, so they are left out of the synced lists.
 function isPortfolioRepo(repo) {
-  return !repo.fork && String(repo.name || "").toLowerCase() !== GITHUB_USERNAME.toLowerCase();
+  return !repo.fork && repo.name && repo.name.toLowerCase() !== GITHUB_USERNAME;
+}
+
+// Older imports include the profile README. Keep it editable in the CMS.
+export function isProfileRepository(item) {
+  const url = String(item.githubUrl || "").trim().replace(/\/+$/, "").toLowerCase();
+  return url === `https://github.com/${GITHUB_USERNAME}/${GITHUB_USERNAME}`;
 }
 
 // Whole-word / word-prefix matches. Plain substring checks misfired: "ai"
@@ -65,7 +71,7 @@ export function mapGitHubRepoToProject(repo, order = 0) {
     status: "Auto-synced from GitHub",
     githubUrl: repo.html_url,
     // Only real web links become a "Live Demo" button.
-    liveUrl: /^https?:\/\//i.test(repo.homepage || "") ? repo.homepage : "",
+    liveUrl: isWebUrl(repo.homepage) ? repo.homepage : "",
     imageUrl: "",
     createdYear: repo.created_at ? String(new Date(repo.created_at).getFullYear()) : "",
     isFeatured: false,
@@ -77,7 +83,15 @@ export function mapGitHubRepoToProject(repo, order = 0) {
 const CACHE_KEY = "github_repos_cache_v1";
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 
-async function fetchRawGitHubRepos() {
+let pendingRequest;
+function fetchRawGitHubRepos() {
+  pendingRequest ??= loadGitHubRepos().finally(() => {
+    pendingRequest = undefined;
+  });
+  return pendingRequest;
+}
+
+async function loadGitHubRepos() {
   if (typeof window !== "undefined") {
     try {
       const cached = localStorage.getItem(CACHE_KEY);
@@ -94,7 +108,8 @@ async function fetchRawGitHubRepos() {
 
   try {
     const response = await fetch(GITHUB_API_URL, {
-      headers: { Accept: "application/vnd.github+json" }
+      headers: { Accept: "application/vnd.github+json" },
+      signal: AbortSignal.timeout(10000)
     });
 
     if (!response.ok) {

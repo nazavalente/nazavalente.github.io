@@ -11,12 +11,14 @@ import { Loading } from "@/components/ui/Loading";
 import { seedProjects } from "@/data/seedPortfolioData";
 import { useCollection } from "@/hooks/useCollection";
 import { fetchPublicGitHubProjects } from "@/lib/github";
-import { uniqueByPortfolioIdentity } from "@/lib/utils";
+import { publicProjects } from "@/lib/portfolio";
+import { normalizeArray } from "@/lib/utils";
 
 export default function ProjectsPage() {
-  const { items, loading, error } = useCollection("projects");
+  const { items, loading, error } = useCollection("projects", { dedupe: false });
   const [githubProjects, setGitHubProjects] = useState([]);
-  const [githubError, setGitHubError] = useState("");
+  const [githubLoading, setGitHubLoading] = useState(true);
+  const [githubError, setGitHubError] = useState(false);
   const [active, setActive] = useState("All");
   const [search, setSearch] = useState("");
   useEffect(() => {
@@ -25,30 +27,26 @@ export default function ProjectsPage() {
       .then((projects) => {
         if (activeRequest) setGitHubProjects(projects);
       })
-      .catch((err) => {
-        if (activeRequest) setGitHubError(err.message || "Could not sync GitHub projects.");
+      .catch(() => {
+        if (activeRequest) setGitHubError(true);
+      })
+      .finally(() => {
+        if (activeRequest) setGitHubLoading(false);
       });
     return () => {
       activeRequest = false;
     };
   }, []);
 
-  const visibleProjects = useMemo(() => {
-    const base = uniqueByPortfolioIdentity(items.length > 0 ? [...items, ...seedProjects] : seedProjects);
-    const known = new Set(base.flatMap((project) => [project.slug, project.githubUrl]).filter(Boolean).map((value) => String(value).toLowerCase()));
-    const autoSynced = githubProjects.filter((project) => {
-      return !known.has(project.slug.toLowerCase()) && !known.has(String(project.githubUrl || "").toLowerCase());
-    });
-    return uniqueByPortfolioIdentity([...base, ...autoSynced]).sort((a, b) => Number(a.order || 999) - Number(b.order || 999));
-  }, [items, githubProjects]);
+  const visibleProjects = useMemo(() => publicProjects(items, seedProjects, githubProjects), [items, githubProjects]);
   const filters = useMemo(() => {
     const categories = [...new Set(visibleProjects.map((project) => project.category).filter(Boolean))];
     return ["All", ...categories];
   }, [visibleProjects]);
   const filtered = useMemo(() => visibleProjects.filter((project) => {
     const matchesFilter = active === "All" || project.category === active;
-    const text = `${project.title} ${project.description} ${(project.techStack || []).join(" ")}`.toLowerCase();
-    return matchesFilter && text.includes(search.toLowerCase());
+    const text = `${project.title} ${project.description} ${normalizeArray(project.techStack).join(" ")}`.toLowerCase();
+    return matchesFilter && text.includes(search.trim().toLowerCase());
   }), [visibleProjects, active, search]);
 
   return (
@@ -65,14 +63,13 @@ export default function ProjectsPage() {
             </label>
             <div className="flex min-w-0 max-w-full gap-2 overflow-x-auto pb-2">
               {filters.map((filter) => (
-                <button key={filter} onClick={() => setActive(filter)} className={`focus-ring shrink-0 rounded-full px-4 py-2 text-sm transition ${active === filter ? "bg-teal-300 text-slate-950" : "bg-white/8 text-slate-300 hover:bg-white/12"}`}>{filter}</button>
+                <button key={filter} aria-pressed={active === filter} onClick={() => setActive(filter)} className={`focus-ring shrink-0 rounded-full px-4 py-2 text-sm transition ${active === filter ? "bg-teal-300 text-slate-950" : "bg-white/8 text-slate-300 hover:bg-white/12"}`}>{filter}</button>
               ))}
             </div>
           </div>
-          {loading && <Loading />}
-          {error && filtered.length === 0 && <EmptyState title="Could not load projects" description={error} />}
-          {githubError && filtered.length === 0 && <EmptyState title="Could not sync GitHub projects" description={githubError} />}
-          {!loading && !error && filtered.length === 0 && <EmptyState title="No projects match this view" description="Try another keyword or category filter." />}
+          {filtered.length === 0 && (loading || githubLoading ? <Loading /> : (
+            <EmptyState title="No projects match this view" description={error || githubError ? "Some projects could not be loaded. Please try again later." : "Try another keyword or category filter."} />
+          ))}
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filtered.map((project) => <ProjectCard key={project.id || project.slug} project={project} />)}
           </div>

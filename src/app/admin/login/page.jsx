@@ -27,9 +27,9 @@ export default function AdminLoginPage() {
       setSubmitting(true);
       setStatus("Signing in...");
       await loginAdmin(form.email, form.password);
-      router.push("/admin/dashboard");
-    } catch (error) {
-      setStatus(error.message || "Login failed.");
+      router.replace("/admin/dashboard");
+    } catch {
+      setStatus("Sign-in failed. Check your email, password and connection, then try again.");
       setSubmitting(false);
     }
   }
