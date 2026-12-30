@@ -45,14 +45,14 @@ export function GitHubRepositories() {
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {visibleRepositories.map((repo) => (
             <Card key={repo.id || repo.name}>
-              <Github className="h-8 w-8 text-teal-200" />
+              <Github className="h-8 w-8 text-blue-200" />
               <h3 className="mt-5 text-xl font-semibold text-white">{repo.name}</h3>
               <p className="mt-3 text-sm leading-6 text-slate-400">{repo.description}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {!isPlaceholderValue(repo.language) && <Badge>{repo.language}</Badge>}
                 <Badge>{repo.category}</Badge>
               </div>
-              {isWebUrl(repo.githubUrl) && <Link href={repo.githubUrl} className="mt-5 inline-flex text-sm font-semibold text-teal-200">Open repository</Link>}
+              {isWebUrl(repo.githubUrl) && <Link href={repo.githubUrl} className="mt-5 inline-flex text-sm font-semibold text-blue-200">Open repository</Link>}
             </Card>
           ))}
         </div>

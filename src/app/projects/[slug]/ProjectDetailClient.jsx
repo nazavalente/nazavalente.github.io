@@ -67,7 +67,7 @@ export function ProjectDetailClient({ slug }) {
       <Navbar />
       <main className="section">
         <div className="container">
-          <Link href="/projects/" className="mb-10 inline-flex items-center gap-2 text-sm text-teal-200 hover:underline"><ArrowLeft size={16} /> All projects</Link>
+          <Link href="/projects/" className="mb-10 inline-flex items-center gap-2 text-sm text-blue-200 hover:underline"><ArrowLeft size={16} /> All projects</Link>
           {loading && <p role="status">Loading project…</p>}
           {error && <EmptyState title="Could not load project" description={error} />}
           {!loading && !error && !project && <EmptyState title="Project not found" description="Go back to projects to browse other work." />}
@@ -95,7 +95,7 @@ export function ProjectDetailClient({ slug }) {
                   {features.length > 0 && (
                     <section>
                       <h2 className="font-serif text-3xl">Features</h2>
-                      <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-300 marker:text-teal-200">
+                      <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-300 marker:text-blue-200">
                         {features.map((feature) => <li key={feature}>{feature}</li>)}
                       </ul>
                     </section>

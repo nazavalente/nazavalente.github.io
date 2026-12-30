@@ -21,14 +21,14 @@ export function Certificates() {
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {visibleCertificates.map((item) => (
             <Card key={item.id || item.title} className="flex min-h-56 flex-col">
-              {isWebUrl(item.imageUrl) ? <img src={item.imageUrl} alt={item.title} className="mb-4 aspect-video w-full rounded-xl object-cover" /> : <FileBadge className="mb-4 h-10 w-10 text-teal-200" />}
+              {isWebUrl(item.imageUrl) ? <img src={item.imageUrl} alt={item.title} className="mb-4 aspect-video w-full rounded-xl object-cover" /> : <FileBadge className="mb-4 h-10 w-10 text-blue-200" />}
               <h3 className="text-xl font-semibold text-white">{item.title}</h3>
               <p className="mt-2 text-sm text-slate-400">
                 {[item.issuer, !isPlaceholderValue(item.year) ? item.year : ""].filter(Boolean).join(" · ")}
               </p>
-              {!isPlaceholderValue(item.category) && <p className="mt-3 text-sm text-teal-200">{item.category}</p>}
+              {!isPlaceholderValue(item.category) && <p className="mt-3 text-sm text-blue-200">{item.category}</p>}
               {isWebUrl(item.certificateUrl) && (
-                <a href={item.certificateUrl} target="_blank" rel="noreferrer" className="mt-auto inline-flex pt-5 text-sm font-semibold text-teal-200 hover:text-teal-100">
+                <a href={item.certificateUrl} target="_blank" rel="noreferrer" className="mt-auto inline-flex pt-5 text-sm font-semibold text-blue-200 hover:text-blue-100">
                   View credential
                 </a>
               )}

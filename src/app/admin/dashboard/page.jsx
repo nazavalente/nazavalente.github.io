@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FolderKanban, Github, Medal, MessageSquare, Sparkles, Trash2, UploadCloud } from "lucide-react";
+import { FolderKanban, Github, Medal, MessageSquare, Sparkles, ArrowUpRight, Trash2, UploadCloud } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -142,8 +143,7 @@ function DashboardContent() {
     <div className="grid gap-6">
       <Card className="premium-border flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h2 className="text-2xl font-semibold text-white">Portfolio content center</h2>
-          <p className="mt-2 text-sm text-slate-400">Manage public content and contact messages from Firestore.</p>
+          <h2 className="text-2xl font-semibold text-white">Content management</h2>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={removeAllDuplicates} disabled={busy}><Trash2 className="h-4 w-4" /> Remove All Duplicates</Button>
@@ -151,27 +151,22 @@ function DashboardContent() {
           <Button onClick={importAll} disabled={busy}><UploadCloud className="h-4 w-4" /> Import Detected Seed Data</Button>
         </div>
       </Card>
-      {status && <p className="rounded-xl border border-teal-300/20 bg-teal-400/10 px-4 py-3 text-sm text-teal-100">{status}</p>}
+      {status && <p role="status" className="rounded-xl border border-blue-300/20 bg-blue-400/10 px-4 py-3 text-sm text-blue-100">{status}</p>}
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-5">
         {stats.map(([key, label, Icon]) => (
-          <Card key={key} className="hover:-translate-y-1">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/8">
-              <Icon className="h-6 w-6 text-teal-200" />
-            </span>
-            <p className="mt-5 text-2xl font-semibold text-white">{counts[key] ?? "…"}</p>
-            <p className="mt-1 text-sm text-slate-400">{label}</p>
-          </Card>
+          <Link key={key} href={`/admin/${label.toLowerCase()}/`} className="stat-link">
+            <Card>
+              <div className="flex items-center justify-between">
+                <span className="grid h-12 w-12 place-items-center rounded-xl bg-blue-300/10">
+                  <Icon className="h-6 w-6 text-blue-200" />
+                </span>
+                <ArrowUpRight size={18} className="text-blue-300" />
+              </div>
+              <p className="mt-5 text-2xl font-semibold text-white">{counts[key] ?? "…"}</p>
+              <p className="mt-1 text-sm text-slate-400">{label}</p>
+            </Card>
+          </Link>
         ))}
-      </div>
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
-          <h3 className="text-lg font-semibold text-white">Recommended workflow</h3>
-          <p className="mt-3 text-sm leading-6 text-slate-400">Import seed data, complete any missing details, and paste image or certificate links, then deploy the Firestore rules before going public.</p>
-        </Card>
-        <Card>
-          <h3 className="text-lg font-semibold text-white">Production note</h3>
-          <p className="mt-3 text-sm leading-6 text-slate-400">Writes are restricted to accounts with the admin custom claim, enforced by Firestore security rules regardless of who is signed in here.</p>
-        </Card>
       </div>
     </div>
   );

@@ -24,7 +24,7 @@ export function EducationService() {
           <h2 className="section-kicker">Leadership &amp; volunteering</h2>
           {activities.map((item) => (
             <article key={item.title} className="mt-5 border-t border-white/15 pt-5">
-              <p className="text-xs text-teal-200">{item.date}</p>
+              <p className="text-xs text-blue-200">{item.date}</p>
               <h3 className="mt-1 font-serif text-2xl">{item.title}</h3>
               <p className="my-2 text-sm">{item.organization}</p>
               <p className="text-sm leading-6 text-slate-300">{item.detail}</p>

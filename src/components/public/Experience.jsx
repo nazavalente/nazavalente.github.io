@@ -24,7 +24,7 @@ export function Experience() {
               <div className="flex flex-col justify-between gap-3 md:flex-row">
                 <div>
                   <h3 className="text-xl font-semibold text-white">{item.role}</h3>
-                  <p className="mt-1 text-teal-200">{item.organization}</p>
+                  <p className="mt-1 text-blue-200">{item.organization}</p>
                 </div>
                 {!isPlaceholderValue(item.period) && <Badge>{item.period}</Badge>}
               </div>
@@ -33,7 +33,7 @@ export function Experience() {
                 <ul className="mt-4 grid gap-2 text-sm text-slate-300">
                   {cleanPlaceholderArray(item.contributions).map((entry) => (
                     <li key={entry} className="flex gap-2">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-300" />
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-300" />
                       <span>{entry}</span>
                     </li>
                   ))}

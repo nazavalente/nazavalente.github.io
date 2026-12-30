@@ -21,12 +21,12 @@ export function Achievements() {
         <div className="grid gap-5 md:grid-cols-2">
           {visibleAchievements.map((item) => (
             <Card key={item.id || item.title}>
-              <Award className="h-8 w-8 text-teal-200" />
+              <Award className="h-8 w-8 text-blue-200" />
               {!isPlaceholderValue(item.year) && <p className="mt-5 text-sm text-slate-400">{item.year}</p>}
               <h3 className="mt-2 text-xl font-semibold text-white">{item.title}</h3>
               <p className="mt-3 text-sm leading-6 text-slate-400">{item.description}</p>
               {isWebUrl(item.proofUrl) && (
-                <a href={item.proofUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex text-sm font-semibold text-teal-200 hover:text-teal-100">
+                <a href={item.proofUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex text-sm font-semibold text-blue-200 hover:text-blue-100">
                   View proof
                 </a>
               )}

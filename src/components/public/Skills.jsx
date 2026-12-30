@@ -32,7 +32,7 @@ export function Skills() {
               <div className="mt-4 flex flex-wrap gap-2">
                 {grouped[category].map((skill) => (
                   isWebUrl(skill.proofUrl) ? (
-                    <a key={skill.id || `${skill.category}-${skill.name}`} href={skill.proofUrl} target="_blank" rel="noreferrer" className="rounded-full bg-teal-300/12 px-3 py-1.5 text-sm text-teal-100 transition hover:bg-teal-300/20">
+                    <a key={skill.id || `${skill.category}-${skill.name}`} href={skill.proofUrl} target="_blank" rel="noreferrer" className="rounded-full bg-blue-300/12 px-3 py-1.5 text-sm text-blue-100 transition hover:bg-blue-300/20">
                       {skill.name}
                     </a>
                   ) : (

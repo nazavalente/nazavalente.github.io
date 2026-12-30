@@ -174,7 +174,7 @@ export function CollectionManager({ title, collectionName, fields, seedRows = []
 
   const statusStyles = {
     info: "border-sky-300/20 bg-sky-400/10 text-sky-100",
-    success: "border-teal-300/20 bg-teal-400/10 text-teal-100",
+    success: "border-blue-300/20 bg-blue-400/10 text-blue-100",
     error: "border-rose-300/20 bg-rose-400/10 text-rose-100"
   };
 

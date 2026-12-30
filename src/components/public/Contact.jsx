@@ -76,10 +76,10 @@ export function Contact() {
         <div>
           <SectionHeader eyebrow="Contact" title="Let’s talk about your project." description="Share a few details about what you’re working on and how I can help. I’ll reply by email." />
           <div className="grid gap-3 text-sm text-slate-300">
-            <a href="mailto:nazario.valente03@gmail.com" className="flex items-center gap-3 transition hover:text-white"><Mail className="h-4 w-4 text-teal-200" /> nazario.valente03@gmail.com</a>
-            <a href="https://www.linkedin.com/in/nazario-valente/" target="_blank" rel="noreferrer" className="flex items-center gap-3 transition hover:text-white"><Linkedin className="h-4 w-4 text-teal-200" /> linkedin.com/in/nazario-valente</a>
-            <a href="https://www.instagram.com/naza_valente/" target="_blank" rel="noreferrer" className="flex items-center gap-3 transition hover:text-white"><Instagram className="h-4 w-4 text-teal-200" /> instagram.com/naza_valente</a>
-            <a href="https://github.com/nazavalente" target="_blank" rel="noreferrer" className="flex items-center gap-3 transition hover:text-white"><Github className="h-4 w-4 text-teal-200" /> github.com/nazavalente</a>
+            <a href="mailto:nazario.valente03@gmail.com" className="flex items-center gap-3 transition hover:text-white"><Mail className="h-4 w-4 text-blue-200" /> nazario.valente03@gmail.com</a>
+            <a href="https://www.linkedin.com/in/nazario-valente/" target="_blank" rel="noreferrer" className="flex items-center gap-3 transition hover:text-white"><Linkedin className="h-4 w-4 text-blue-200" /> linkedin.com/in/nazario-valente</a>
+            <a href="https://www.instagram.com/naza_valente/" target="_blank" rel="noreferrer" className="flex items-center gap-3 transition hover:text-white"><Instagram className="h-4 w-4 text-blue-200" /> instagram.com/naza_valente</a>
+            <a href="https://github.com/nazavalente" target="_blank" rel="noreferrer" className="flex items-center gap-3 transition hover:text-white"><Github className="h-4 w-4 text-blue-200" /> github.com/nazavalente</a>
           </div>
         </div>
         <Card>

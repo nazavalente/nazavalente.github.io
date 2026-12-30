@@ -10,7 +10,7 @@ export default {
         sans: ["var(--font-geist-sans, Inter)", "Inter", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"]
       },
       colors: {
-        ink: "#070B12",
+        ink: "#091426",
         panel: "#0D1421",
         line: "rgba(255,255,255,0.10)"
       },

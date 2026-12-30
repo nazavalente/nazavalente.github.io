@@ -38,7 +38,7 @@ export default function ProjectsPage() {
       <main className="section">
         <div className="container">
           <SectionHeader eyebrow="Portfolio" title="Projects & case studies" />
-          <Link className="mb-6 inline-flex text-sm text-teal-200 underline" href="/github/">Browse the GitHub repository index →</Link>
+          <Link className="mb-6 inline-flex text-sm text-blue-200 underline" href="/github/">Browse the GitHub repository index →</Link>
           {/* minmax(0, ...) lets the filter row scroll instead of squeezing the search box. */}
           <div className="mb-6 grid gap-4 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)]">
             <label className="relative">
@@ -47,7 +47,7 @@ export default function ProjectsPage() {
             </label>
             <div className="flex min-w-0 max-w-full gap-2 overflow-x-auto pb-2">
               {filters.map((filter) => (
-                <button key={filter} aria-pressed={active === filter} onClick={() => setActive(filter)} className={`focus-ring shrink-0 rounded-full px-4 py-2 text-sm transition ${active === filter ? "bg-teal-300 text-slate-950" : "bg-white/8 text-slate-300 hover:bg-white/12"}`}>{filter}</button>
+                <button key={filter} aria-pressed={active === filter} onClick={() => setActive(filter)} className={`focus-ring shrink-0 rounded-full px-4 py-2 text-sm transition ${active === filter ? "bg-blue-300 text-slate-950" : "bg-white/8 text-slate-300 hover:bg-white/12"}`}>{filter}</button>
               ))}
             </div>
           </div>
