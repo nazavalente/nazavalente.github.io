@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { isAdminUser } from "../src/lib/auth.js";
-import { seedProjects } from "../src/data/seedPortfolioData.js";
+import { seedAchievements, seedCertificates, seedProjects } from "../src/data/seedPortfolioData.js";
 import { mapGitHubRepoToProject, fetchPublicGitHubProjects, fetchPublicGitHubRepositories } from "../src/lib/github.js";
 import { publicProjects, publicRepositories } from "../src/lib/portfolio.js";
 import { projectHref, staticProjectSlugs } from "../src/lib/routes.js";
@@ -19,7 +19,18 @@ test("negative, zero, fractional, string and missing ranks sort consistently", (
   const input = [undefined, "3", "  ", 0, -1, -0.5, "2", "invalid"].map((order) => ({ order }));
   assert.deepEqual(sortByOrder(input).map((row) => row.order), [-1, -0.5, 0, "2", "3", undefined, "  ", "invalid"]);
   assert.equal(input[0].order, undefined);
-  assert.deepEqual(publicProjects([], seedProjects).slice(0, 3).map((p) => p.title), ["RTPO Combustível", "TFOMAX", "RotaTL"]);
+  assert.deepEqual(publicProjects([], seedProjects).slice(0, 3).map((p) => p.title), ["Mutual fund NAV forecasting", "RTPO Combustível", "TFOMAX"]);
+});
+
+test("published project descriptions and credentials have usable references", () => {
+  const research = seedProjects.find((project) => project.category === "Research");
+  assert.ok(isWebUrl(research.sourceUrl));
+  assert.match(research.longDescription, /TFT and GRU/);
+  for (const project of seedProjects) {
+    assert.doesNotMatch(JSON.stringify(project), /Detected from public|will be added|TODO|[A-Z]:\\\\/i);
+  }
+  assert.ok(seedAchievements.every((entry) => isWebUrl(entry.proofUrl)));
+  assert.ok(seedCertificates.every((entry) => isWebUrl(entry.certificateUrl)));
 });
 
 test("curated projects take precedence over automatic copies by URL or slug", () => {

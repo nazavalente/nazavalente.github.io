@@ -2,21 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowLeft, CheckCircle2, ExternalLink, Github, Sparkles } from "lucide-react";
+import { ArrowLeft, ExternalLink, Github } from "lucide-react";
+import { ProjectCard } from "@/components/public/ProjectCard";
 import { Navbar } from "@/components/public/Navbar";
 import { Footer } from "@/components/public/Footer";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { seedProjects } from "@/data/seedPortfolioData";
 import { getCollection, getProjectBySlug } from "@/lib/firestore";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import { fetchPublicGitHubProjectBySlug } from "@/lib/github";
 import { publicProjects } from "@/lib/portfolio";
-import { projectHref } from "@/lib/routes";
-import { cleanPlaceholderArray, cleanPlaceholderText, isPlaceholderValue, isWebUrl } from "@/lib/utils";
+import { cleanPlaceholderArray, isPlaceholderValue, isWebUrl } from "@/lib/utils";
 
 export function ProjectDetailClient({ slug }) {
   const fallbackProject = seedProjects.find((item) => item.slug === slug);
@@ -51,116 +47,73 @@ export function ProjectDetailClient({ slug }) {
       if (!match && failed) setError("Please check your connection and try again.");
       if (!match || !isFirebaseConfigured) return;
       const projects = await getCollection("projects", { limit: 5 }).catch(() => []);
-      if (active) setRelated(publicProjects(projects, seedProjects).filter((entry) => entry.slug !== slug).slice(0, 3));
+      if (active) setRelated(publicProjects(projects, seedProjects).filter((entry) => !entry.isGitHubAuto && entry.slug !== slug).slice(0, 3));
     }
     load();
     return () => { active = false; };
   }, [slug, fallbackProject]);
 
+  const research = project?.category === "Research";
+  const sections = !project || project.isGitHubAuto ? [] : [
+    [research ? "Paper title" : "Overview", project.longDescription],
+    [research ? "Research question" : "Problem", project.problem],
+    ["Approach", project.developmentProcess]
+  ].filter(([, value]) => !isPlaceholderValue(value) && value !== project.description);
+  const features = project?.isGitHubAuto ? [] : cleanPlaceholderArray(project?.features);
+  const stack = cleanPlaceholderArray(project?.techStack);
+
   return (
     <>
       <Navbar />
-      <main className="section pt-10 md:pt-14">
+      <main className="section">
         <div className="container">
-          <Link href="/projects" className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/7 px-4 py-2 text-sm text-slate-300 transition hover:bg-white/10 hover:text-white"><ArrowLeft className="h-4 w-4" /> Back to projects</Link>
-          {loading && (
-            <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-              <div className="h-[28rem] animate-pulse rounded-3xl border border-white/10 bg-white/7" />
-              <div className="grid content-start gap-4">
-                {[1, 2, 3, 4].map((item) => <div key={item} className="h-28 animate-pulse rounded-2xl border border-white/10 bg-white/7" />)}
-              </div>
-            </div>
-          )}
+          <Link href="/projects/" className="mb-10 inline-flex items-center gap-2 text-sm text-teal-200 hover:underline"><ArrowLeft size={16} /> All projects</Link>
+          {loading && <p role="status">Loading project…</p>}
           {error && <EmptyState title="Could not load project" description={error} />}
           {!loading && !error && !project && <EmptyState title="Project not found" description="Go back to projects to browse other work." />}
           {project && (
-            <div className="grid gap-8 lg:grid-cols-[1.08fr_0.92fr]">
-              <div>
-                <div className="premium-border soft-grid overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-teal-300/18 via-slate-900 to-indigo-400/16 p-4 md:p-8">
-                  {isWebUrl(project.imageUrl) ? (
-                    <div className="relative aspect-video w-full overflow-hidden rounded-2xl shadow-2xl">
-                      <Image src={project.imageUrl} alt={project.title} fill className="object-cover" />
-                    </div>
-                  ) : (
-                    <div className="grid aspect-video place-items-center rounded-2xl border border-white/10 bg-slate-950/45 p-6 text-center">
-                      <div>
-                        <Sparkles className="mx-auto mb-4 h-8 w-8 text-teal-200" />
-                        <p className="text-sm uppercase tracking-[0.2em] text-teal-100">{project.category}</p>
-                        <p className="mt-4 text-3xl font-semibold leading-tight text-white md:text-5xl">{project.title}</p>
-                      </div>
-                    </div>
+            <article>
+              <header className="max-w-3xl">
+                <p className="section-kicker">{[project.category, project.createdYear].filter(value => !isPlaceholderValue(value)).join(" · ")}</p>
+                <h1 className="display-title my-5">{project.title}</h1>
+                <p className="text-lg leading-8 text-slate-300">{project.description}</p>
+                <div className="flex flex-wrap gap-x-6">
+                  {hasLiveUrl && <a className="work-link" href={project.liveUrl}>Live app <ExternalLink size={16} /></a>}
+                  {hasGithub && <a className="work-link" href={project.githubUrl}>GitHub <Github size={16} /></a>}
+                  {isWebUrl(project.sourceUrl) && <a className="work-link" href={project.sourceUrl}>{research ? "Publication on LinkedIn" : "Project source"} <ExternalLink size={16} /></a>}
+                </div>
+              </header>
+              {isWebUrl(project.imageUrl) && <img src={project.imageUrl} alt={project.title} className="mt-8 max-h-96 rounded-lg object-contain" />}
+              <div className="mt-10 grid gap-10 border-t border-white/20 pt-10 md:grid-cols-[1.75fr_1fr]">
+                <div className="space-y-8">
+                  {sections.map(([label, value]) => (
+                    <section key={label}>
+                      <h2 className="font-serif text-3xl">{label}</h2>
+                      <p className="mt-3 whitespace-pre-line leading-7 text-slate-300">{value}</p>
+                    </section>
+                  ))}
+                  {features.length > 0 && (
+                    <section>
+                      <h2 className="font-serif text-3xl">Features</h2>
+                      <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-300 marker:text-teal-200">
+                        {features.map((feature) => <li key={feature}>{feature}</li>)}
+                      </ul>
+                    </section>
                   )}
                 </div>
-                <Card className="mt-6">
-                  <h2 className="text-2xl font-semibold text-white">Project Overview</h2>
-                  <p className="mt-4 leading-7 text-slate-300">{project.longDescription || project.description}</p>
-                </Card>
-                <Card className="mt-5">
-                  <h2 className="text-2xl font-semibold text-white">Development Process</h2>
-                  <p className="mt-4 whitespace-pre-line leading-7 text-slate-300">{cleanPlaceholderText(project.developmentProcess, "Development notes will be added after the project workflow is documented in more detail.")}</p>
-                </Card>
+                <dl className="space-y-6 leading-7 text-slate-300">
+                  {!project.isGitHubAuto && !isPlaceholderValue(project.role) && <div><dt className="section-kicker mb-2">My role</dt><dd>{project.role}</dd></div>}
+                  {!isPlaceholderValue(project.status) && <div><dt className="section-kicker mb-2">Status</dt><dd>{project.status}</dd></div>}
+                  {stack.length > 0 && <div><dt className="section-kicker mb-2">Technologies</dt><dd>{stack.join(" · ")}</dd></div>}
+                </dl>
               </div>
-              <div className="grid content-start gap-5">
-                <Card className="premium-border">
-                  <div className="flex flex-wrap gap-2">
-                    {!isPlaceholderValue(project.category) && <Badge>{project.category}</Badge>}
-                    {!isPlaceholderValue(project.status) && <Badge>{project.status}</Badge>}
-                    {!isPlaceholderValue(project.createdYear) && <Badge>{project.createdYear}</Badge>}
-                  </div>
-                  <h1 className="mt-5 text-3xl font-semibold leading-tight text-white md:text-4xl">{project.title}</h1>
-                  <p className="mt-4 leading-7 text-slate-400">{project.description}</p>
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    {hasLiveUrl && <Button href={project.liveUrl}><ExternalLink className="h-4 w-4" /> {hasGithub ? "Live Demo" : "Open Live App"}</Button>}
-                    {hasGithub && <Button href={project.githubUrl} variant="secondary"><Github className="h-4 w-4" /> GitHub</Button>}
-                  </div>
-                </Card>
-                <Card>
-                  <h2 className="font-semibold text-white">Purpose</h2>
-                  <p className="mt-3 text-sm leading-6 text-slate-400">{cleanPlaceholderText(project.problem, "Purpose details will be added after the project repository is verified.")}</p>
-                </Card>
-                <Card>
-                  <h2 className="font-semibold text-white">Features</h2>
-                  <ul className="mt-3 grid gap-3 text-sm text-slate-400">
-                    {cleanPlaceholderArray(project.features || []).map((feature) => (
-                      <li key={feature} className="flex gap-3">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-200" />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                    {cleanPlaceholderArray(project.features || []).length === 0 && <li>Feature details will be added soon.</li>}
-                  </ul>
-                </Card>
-                <Card>
-                  <h2 className="font-semibold text-white">Tech Stack</h2>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {cleanPlaceholderArray(project.techStack || []).map((tech) => <Badge key={tech}>{tech}</Badge>)}
-                    {cleanPlaceholderArray(project.techStack || []).length === 0 && <p className="text-sm text-slate-400">Tech stack will be added soon.</p>}
-                  </div>
-                </Card>
-                <Card>
-                  <h2 className="font-semibold text-white">Role & Result</h2>
-                  <p className="mt-3 text-sm leading-6 text-slate-400">{cleanPlaceholderText(project.role, "Role details will be updated after contribution notes are verified.")}</p>
-                  <p className="mt-3 text-sm leading-6 text-slate-400">
-                    {hasLiveUrl && !hasGithub
-                      ? "The project is presented as a deployed live web app."
-                      : "Result or impact details will be added after they are documented."}
-                  </p>
-                </Card>
-              </div>
-            </div>
+            </article>
           )}
           {related.length > 0 && (
-            <section className="mt-12">
-              <h2 className="mb-4 text-2xl font-semibold text-white">Related projects</h2>
-              <div className="grid gap-4 md:grid-cols-3">
-                {related.map((item) => (
-                  <Card key={item.id || item.slug} className="hover:-translate-y-1">
-                    <Badge>{item.category}</Badge>
-                    <h3 className="mt-3 font-semibold text-white">{item.title}</h3>
-                    <p className="mt-2 line-clamp-2 text-sm text-slate-400">{item.description}</p>
-                    <Link href={projectHref(item.slug)} className="mt-4 inline-flex text-sm font-semibold text-teal-200">View details</Link>
-                  </Card>
-                ))}
+            <section className="mt-16">
+              <h2 className="display-title mb-6">More projects</h2>
+              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {related.map((item) => <ProjectCard key={item.slug} project={item} />)}
               </div>
             </section>
           )}

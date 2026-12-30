@@ -11,6 +11,7 @@ export const projectFields = [
   { name: "role", label: "Role", type: "textarea" },
   { name: "status", label: "Status" },
   { name: "githubUrl", label: "GitHub URL" },
+  { name: "sourceUrl", label: "Source or publication URL", table: false },
   { name: "liveUrl", label: "Live Demo URL" },
   { name: "imageUrl", label: "Image URL" },
   { name: "createdYear", label: "Created Year" },
@@ -36,6 +37,7 @@ export const achievementFields = [
   { name: "category", label: "Category" },
   { name: "proofUrl", label: "Proof URL" },
   { name: "icon", label: "Icon" },
+  { name: "archived", label: "Archive (hide from portfolio)", type: "boolean" },
   { name: "order", label: "Order" }
 ];
 

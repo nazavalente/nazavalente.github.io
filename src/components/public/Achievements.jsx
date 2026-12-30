@@ -11,14 +11,14 @@ import { SectionHeader } from "./SectionHeader";
 
 export function Achievements() {
   const { items, loading, error } = useCollection("achievements");
-  const visibleAchievements = items.length > 0 ? items : seedAchievements;
+  const visibleAchievements = (items.length > 0 ? items : seedAchievements).filter((item) => !item.archived);
   return (
     <section className="section">
       <div className="container">
-        <SectionHeader eyebrow="Achievements" title="Milestones and work I am proud of." />
+        <SectionHeader eyebrow="Recognition" title="Honors & awards" />
         {loading && !visibleAchievements.length && <Loading />}
         {error && !visibleAchievements.length && <EmptyState title="Could not load achievements" description={error} />}
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2">
           {visibleAchievements.map((item) => (
             <Card key={item.id || item.title}>
               <Award className="h-8 w-8 text-teal-200" />

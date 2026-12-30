@@ -2,9 +2,9 @@
 
 A modern full-stack personal portfolio built with Next.js App Router and Firebase. It includes public portfolio pages plus a browser-based admin dashboard for managing projects, repositories, achievements, skills, experiences, certificates, and contact messages.
 
-## Detected Seed Sources
+## Portfolio content
 
-Seed data in `src/data/seedPortfolioData.js` comes from project files and public repository metadata.
+Seed data in `src/data/seedPortfolioData.js` combines [LinkedIn](https://www.linkedin.com/in/nazario-valente/) entries with project files and public repository metadata. The homepage highlights research, projects and competition results. The project index lists curated work. Automatically imported repositories appear in the separate GitHub index.
 
 - `investment-portfolio-app` uses React, Vite, Tailwind CSS, Express.js, Prisma, MySQL, JWT, and Recharts.
 - `MentalHealthWebApp-Frontend` uses Next.js and Supabase for mood tracking, goals, journals, and relaxation exercises.
@@ -18,7 +18,6 @@ Missing links, years, exact roles, and certificate details are left empty until 
 - Next.js App Router
 - React
 - Tailwind CSS
-- Framer Motion
 - Lucide React
 - Firebase Authentication
 - Cloud Firestore
@@ -103,7 +102,7 @@ Visit `/admin/login`, sign in with the Firebase Auth admin account, then use:
 - `/admin/certificates`
 - `/admin/messages`
 
-The dashboard has import buttons for detected seed data. Public pages read from Firestore, so import seed data or create records manually from admin pages.
+The public pages start with the exported data and load Firestore records in the browser. Review the existing records before syncing changes from the dashboard. Archive an achievement to hide it from public listings while keeping the record editable.
 
 ## Deployment (GitHub Pages)
 

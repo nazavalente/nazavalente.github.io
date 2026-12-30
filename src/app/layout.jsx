@@ -3,7 +3,7 @@ import { version } from "../../package.json";
 
 export const metadata = {
   title: "Nazario Jose Valente da Cruz | Portfolio",
-  description: "Informatics student, full-stack developer, and data analyst enthusiast portfolio.",
+  description: "Research, production systems and selected projects by Nazario Jose Valente da Cruz, an Informatics student focused on data and AI engineering.",
   other: {
     "portfolio-version": version,
     "portfolio-revision": process.env.GITHUB_SHA || "local"

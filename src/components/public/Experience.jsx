@@ -15,7 +15,7 @@ export function Experience() {
   return (
     <section className="section">
       <div className="container">
-        <SectionHeader eyebrow="Experience" title="Work, lab, and academic responsibilities." />
+        <SectionHeader eyebrow="Experience" title="Industry & campus roles" />
         {loading && !visibleExperiences.length && <Loading />}
         {error && !visibleExperiences.length && <EmptyState title="Could not load experience" description={error} />}
         <div className="grid gap-4">

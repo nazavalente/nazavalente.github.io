@@ -15,7 +15,7 @@ export function Certificates() {
   return (
     <section className="section">
       <div className="container">
-        <SectionHeader eyebrow="Certificates" title="Certificates and formal learning." description="Verified learning records from CV evidence and provided credential links." />
+        <SectionHeader eyebrow="Credentials" title="Certifications & coursework" />
         {loading && !visibleCertificates.length && <Loading />}
         {error && !visibleCertificates.length && <EmptyState title="Could not load certificates" description={error} />}
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">

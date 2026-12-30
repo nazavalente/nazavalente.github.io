@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Navbar } from "@/components/public/Navbar";
 import { Footer } from "@/components/public/Footer";
@@ -10,35 +10,18 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Loading } from "@/components/ui/Loading";
 import { seedProjects } from "@/data/seedPortfolioData";
 import { useCollection } from "@/hooks/useCollection";
-import { fetchPublicGitHubProjects } from "@/lib/github";
+import Link from "next/link";
 import { publicProjects } from "@/lib/portfolio";
 import { normalizeArray } from "@/lib/utils";
 
 export default function ProjectsPage() {
   const { items, loading, error } = useCollection("projects", { dedupe: false });
-  const [githubProjects, setGitHubProjects] = useState([]);
-  const [githubLoading, setGitHubLoading] = useState(true);
-  const [githubError, setGitHubError] = useState(false);
   const [active, setActive] = useState("All");
   const [search, setSearch] = useState("");
-  useEffect(() => {
-    let activeRequest = true;
-    fetchPublicGitHubProjects()
-      .then((projects) => {
-        if (activeRequest) setGitHubProjects(projects);
-      })
-      .catch(() => {
-        if (activeRequest) setGitHubError(true);
-      })
-      .finally(() => {
-        if (activeRequest) setGitHubLoading(false);
-      });
-    return () => {
-      activeRequest = false;
-    };
-  }, []);
-
-  const visibleProjects = useMemo(() => publicProjects(items, seedProjects, githubProjects), [items, githubProjects]);
+  const visibleProjects = useMemo(
+    () => publicProjects(items.filter((item) => !item.isGitHubAuto), seedProjects),
+    [items]
+  );
   const filters = useMemo(() => {
     const categories = [...new Set(visibleProjects.map((project) => project.category).filter(Boolean))];
     return ["All", ...categories];
@@ -54,7 +37,8 @@ export default function ProjectsPage() {
       <Navbar />
       <main className="section">
         <div className="container">
-          <SectionHeader eyebrow="Projects" title="All portfolio projects." description="Search and filter selected work from GitHub repositories and local project metadata." />
+          <SectionHeader eyebrow="Portfolio" title="Projects & case studies" />
+          <Link className="mb-6 inline-flex text-sm text-teal-200 underline" href="/github/">Browse the GitHub repository index →</Link>
           {/* minmax(0, ...) lets the filter row scroll instead of squeezing the search box. */}
           <div className="mb-6 grid gap-4 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)]">
             <label className="relative">
@@ -67,8 +51,8 @@ export default function ProjectsPage() {
               ))}
             </div>
           </div>
-          {filtered.length === 0 && (loading || githubLoading ? <Loading /> : (
-            <EmptyState title="No projects match this view" description={error || githubError ? "Some projects could not be loaded. Please try again later." : "Try another keyword or category filter."} />
+          {filtered.length === 0 && (loading ? <Loading /> : (
+            <EmptyState title="No projects match this view" description={error ? "Some projects could not be loaded. Please try again later." : "Try another keyword or category filter."} />
           ))}
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filtered.map((project) => <ProjectCard key={project.id || project.slug} project={project} />)}
