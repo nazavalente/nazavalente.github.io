@@ -7,7 +7,7 @@ export function Hero() {
     <section className="profile-hero" id="about" aria-labelledby="profile-name">
       <div className="container profile-grid">
         <div>
-          <p className="profile-label"><span /> Aspiring Data &amp; AI Engineer</p>
+          <p className="profile-label">Aspiring Data &amp; AI Engineer</p>
           <h1 id="profile-name">Nazario Jose<br /><em>Valente da Cruz</em></h1>
           <p className="profile-intro">I study Informatics at Telkom University. I build backend systems and research how machine learning models forecast financial time series.</p>
           <div className="profile-actions">

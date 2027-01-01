@@ -104,8 +104,7 @@ section[id] { scroll-margin-top: 4rem; }
   font: 600 .72rem/1.5 ui-monospace, Consolas, monospace;
   letter-spacing: .11em; text-transform: uppercase;
 }
-.profile-label { display: flex; align-items: center; gap: .8rem; color: var(--accent); }
-.profile-label span { width: 1.8rem; height: 2px; background: var(--accent); }
+.profile-label { color: var(--accent); }
 .profile-hero h1 { margin: 1.25rem 0; font: 400 clamp(3.25rem, 5.6vw, 5.4rem)/.99 Georgia, serif; letter-spacing: -.045em; }
 .profile-hero h1 em { color: var(--accent); }
 .profile-intro { font-size: clamp(1rem, 1.3vw, 1.18rem); line-height: 1.65; max-width: 32rem; color: var(--soft); }
